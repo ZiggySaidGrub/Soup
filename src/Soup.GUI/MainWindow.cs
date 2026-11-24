@@ -18,17 +18,24 @@ public class MainWindow
         Soup = soup;
     }
 
-    private float localTime = 0f;
     public void SubmitUI()
     {
         ImGuiWindowFlags flags = ImGuiWindowFlags.None;
         ImGui.SetNextWindowSize(new Vector2(512, 128), ImGuiCond.FirstUseEver);
         if (!ImGui.Begin("Soup", ref Open, flags)) return;
         
+        DrawPlaybackSlider();
+
         if (ImGui.Button("back")) { Soup.Player.Back(); };
         ImGui.SameLine(); if (ImGui.Button("pause")) { Soup.Player.PlayState = 1 - Soup.Player.PlayState; }
         ImGui.SameLine(); if (ImGui.Button("next")) { Soup.Player.Next(); };
         
+        ImGui.End();
+    }
+    
+    private float localTime = 0f;
+    private void DrawPlaybackSlider()
+    {
         var totalTime = Soup.Player.GetTotalTime();
         float totalTimeSeconds;
         if (totalTime == null) { totalTimeSeconds = 0f; } else { totalTimeSeconds = (float) totalTime.Value.TotalSeconds; }
@@ -58,7 +65,5 @@ public class MainWindow
             var playbackTime = Soup.Player.GetPlaybackTime();
             if (playbackTime == null) { localTime = 0f; } else { localTime = (float) playbackTime.Value.TotalSeconds; }
         }
-
-        ImGui.End();
     }
 }
