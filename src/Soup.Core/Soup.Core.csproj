@@ -5,9 +5,9 @@
 
     <ApplicationIcon>Assets/icon512.ico</ApplicationIcon>
   </PropertyGroup>
-
-  <ItemGroup>
   
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
 
 </Project>
