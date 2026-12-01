@@ -12,7 +12,6 @@ public class MusicLibrary
     public string PlaylistsPath;
 
     public Dictionary<string, Album> Albums = [];
-    public Dictionary<string, Song> Songs = [];
     public Dictionary<string, Playlist> Playlists = [];
 
     public MusicLibrary(Config config)
@@ -31,51 +30,57 @@ public class MusicLibrary
     public void RefreshAlbums()
     {
         Albums.Clear();
-        Songs.Clear();
 
-        string[] albums = Directory.GetDirectories(AlbumsPath);
-        foreach (string albumPath in albums)
+        void searchDir(DirectoryInfo info)
         {
-            DirectoryInfo albumDir = new DirectoryInfo(albumPath);
-            Album album = null;
-            FileInfo[] files = albumDir.GetFiles();
+            FileInfo[] files = info.GetFiles();
             foreach (FileInfo file in files)
             {
-                if (file.Extension == ".syml") // Song Metadata
-                {
-                    var deserializer = new Deserializer();
-                    Song song = deserializer.Deserialize<Song>(
-                        File.ReadAllText(file.FullName)
-                    );
+                if (file.Extension != ".ayml") continue;
 
-                    if (!File.Exists(song.AudioPath) || song.UUID == "")
-                    {
-                        Console.Error.WriteLine($"Error loading song: {song.Name}!!");
-                    }
+                using StreamReader r = file.OpenText();
+                var deserializer = new Deserializer();
+                Album album = deserializer.Deserialize<Album>(r);
 
-                    Songs.Add(song.UUID, song);
-                } else if (file.Extension == ".ayml") // Album Metadata
-                {
-                    if (album != null) continue; 
-
-                    var deserializer = new Deserializer();
-                    album = deserializer.Deserialize<Album>(
-                        File.ReadAllText(file.FullName)
-                    );
-
-                    Albums.Add(album.UUID, album);
-                }
+                Albums.Add(album.UUID, album);
+                album.GenerateReferences();
             }
 
-            album.GenerateReferences(this);
-            foreach (Song song in album.Songs)
+            DirectoryInfo[] subDirs = info.GetDirectories();
+            foreach (DirectoryInfo dir in subDirs)
             {
-                song.GenerateReferences(this);
+                searchDir(dir);
             }
         }
+
+        searchDir(new DirectoryInfo(AlbumsPath));
     }
     public void RefreshPlaylists()
     {
-        
+        Playlists.Clear();
+
+        void searchDir(DirectoryInfo info)
+        {
+            FileInfo[] files = info.GetFiles();
+            foreach (FileInfo file in files)
+            {
+                if (file.Extension != ".pyml") continue;
+
+                using StreamReader r = file.OpenText();
+                var deserializer = new Deserializer();
+                Playlist playlist = deserializer.Deserialize<Playlist>(r);
+
+                Playlists.Add(playlist.UUID, playlist);
+                playlist.GenerateReferences(this);
+            }
+
+            DirectoryInfo[] subDirs = info.GetDirectories();
+            foreach (DirectoryInfo dir in subDirs)
+            {
+                searchDir(dir);
+            }
+        }
+
+        searchDir(new DirectoryInfo(PlaylistsPath));
     }
 }

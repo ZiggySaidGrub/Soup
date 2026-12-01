@@ -7,12 +7,11 @@ namespace Soup.Core;
 [YamlSerializable]
 public class Album
 {
-    public void GenerateReferences(MusicLibrary library)
+    public void GenerateReferences()
     {
-        Songs.Clear();
-        foreach (string songUUID in SongUUIDs)
+        foreach (Song song in Songs.Values)
         {
-            Songs.Add(library.Songs[songUUID]);
+            song.GenerateReferences(this);
         }
     }
 
@@ -21,7 +20,5 @@ public class Album
     public string Name { get; private set; } = "Unnamed Album";
     public List<string> Artists = ["Nobody?!"];
 
-    [YamlIgnore]
-    public List<Song> Songs { get; private set; } = [];
-    public List<string> SongUUIDs { get; private set; }
+    public OrderedDictionary<string, Song> Songs { get; private set; } = [];
 }
