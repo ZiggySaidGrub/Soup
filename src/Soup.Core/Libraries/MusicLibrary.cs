@@ -7,6 +7,8 @@ namespace Soup.Core.Libraries;
 
 public class MusicLibrary
 {
+    private Config config;
+
     public string LibraryPath;
     public string AlbumsPath;
     public string PlaylistsPath;
@@ -16,6 +18,8 @@ public class MusicLibrary
 
     public MusicLibrary(Config config)
     {
+        this.config = config;
+
         LibraryPath = config.LibraryPath;
         Directory.CreateDirectory(AlbumsPath = Path.Join(LibraryPath, "Albums"));
         Directory.CreateDirectory(PlaylistsPath = Path.Join(LibraryPath, "Playlists"));
@@ -31,8 +35,10 @@ public class MusicLibrary
     {
         Albums.Clear();
 
-        void searchDir(DirectoryInfo info)
+        void searchDir(DirectoryInfo info, int depth)
         {
+            if (depth > config.RecursionDepth) return;
+            
             FileInfo[] files = info.GetFiles();
             foreach (FileInfo file in files)
             {
@@ -49,18 +55,20 @@ public class MusicLibrary
             DirectoryInfo[] subDirs = info.GetDirectories();
             foreach (DirectoryInfo dir in subDirs)
             {
-                searchDir(dir);
+                searchDir(dir, depth + 1);
             }
         }
 
-        searchDir(new DirectoryInfo(AlbumsPath));
+        searchDir(new DirectoryInfo(AlbumsPath), 0);
     }
     public void RefreshPlaylists()
     {
         Playlists.Clear();
 
-        void searchDir(DirectoryInfo info)
+        void searchDir(DirectoryInfo info, int depth)
         {
+            if (depth > config.RecursionDepth) return;
+
             FileInfo[] files = info.GetFiles();
             foreach (FileInfo file in files)
             {
@@ -77,10 +85,10 @@ public class MusicLibrary
             DirectoryInfo[] subDirs = info.GetDirectories();
             foreach (DirectoryInfo dir in subDirs)
             {
-                searchDir(dir);
+                searchDir(dir, depth + 1);
             }
         }
 
-        searchDir(new DirectoryInfo(PlaylistsPath));
+        searchDir(new DirectoryInfo(PlaylistsPath), 0);
     }
 }

@@ -22,22 +22,21 @@ public class DataManager
         if (!File.Exists(Path.Join(DataPath, "config.yaml")))
         {
             Config = new Config(this);
-
-            var serializer = new Serializer();
-            string yamlString = serializer.Serialize(Config);
-
-            File.WriteAllText(
-                Path.Join(DataPath, "config.yaml"),
-                yamlString
-            );
         } else
         {
-            var deserializer = new DeserializerBuilder()
-                .Build();
+            var deserializer = new Deserializer();
             Config = deserializer.Deserialize<Config>(
                 File.ReadAllText(Path.Join(DataPath, "config.yaml"))
             );
         }
+
+        var serializer = new Serializer();
+        string yamlString = serializer.Serialize(Config);
+
+        File.WriteAllText(
+            Path.Join(DataPath, "config.yaml"),
+            yamlString
+        );
 
         Library = new MusicLibrary(Config);
     }
