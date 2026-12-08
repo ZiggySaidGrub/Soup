@@ -21,7 +21,7 @@ public class WindowManager
         foreach (Type t in Assembly.GetExecutingAssembly().GetTypes()) {
             if (!t.IsAbstract && typeof(DearWindow).IsAssignableFrom(t))
             {
-                DearWindow win = (DearWindow) Activator.CreateInstance(t);
+                DearWindow win = (DearWindow) Activator.CreateInstance(t, Soup);
             #if !DEBUG
                 if (win.Debug) continue;
             #endif

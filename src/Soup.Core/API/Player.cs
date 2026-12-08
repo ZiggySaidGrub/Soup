@@ -111,4 +111,11 @@ public class Player
     {
         return TotalTimeGet?.Invoke();
     }
+
+    public void SelectPlaylist(Playlist playlist)
+    {
+        Queue.Clear();
+        Queue.FromPlaylist(playlist, Queue.ShuffleMode);
+        Next();
+    }
 }
